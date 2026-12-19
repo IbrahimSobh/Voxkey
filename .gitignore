@@ -1,0 +1,10 @@
+# Python virtual environment and caches (recreate with: python -m venv .venv + pip install)
+.venv/
+__pycache__/
+
+# Personal runtime files
+voxkey.log
+window.json
+
+# Machine-specific shortcut (it stores this computer's name and paths); make it with make_shortcut.ps1
+*.lnk

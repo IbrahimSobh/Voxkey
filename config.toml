@@ -1,0 +1,25 @@
+# Voxkey settings. Edit, save, then restart Voxkey (Ctrl+C in its window, run it again).
+# Lines starting with # are comments and are ignored.
+
+# Speech model. "small.en" = more accurate (current), "base.en" = about 3x faster.
+# A model not on disk yet is downloaded once at startup.
+model = "small.en"
+
+# How many CPU threads transcription uses. 0 = automatic (one per physical core).
+# Lower it (for example to 2) to leave more CPU for other programs.
+cpu_threads = 0
+
+# How many candidate transcripts Whisper compares. 1 = fastest,
+# 5 = a bit more accurate (about +0.6 s per sentence on a 4-core laptop CPU).
+beam_size = 5
+
+# Names and terms Whisper should spell your way, written with correct capitals
+# and punctuation, separated by commas. Replace the example with your own words.
+# Leave empty ("") to turn off. Costs about +0.2 s per sentence when used.
+vocabulary = "Ibrahim Sobh."
+
+# Recordings shorter than this (in seconds) are ignored, to avoid made-up text.
+min_speech_seconds = 0.3
+
+# Add a space after each dictation so consecutive dictations don't stick together.
+trailing_space = true
