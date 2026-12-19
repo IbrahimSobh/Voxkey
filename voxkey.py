@@ -18,9 +18,23 @@ import winsound
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # Started with pythonw.exe there is no console: send messages to voxkey.log instead.
+# To keep the log small, a log over 1 MB is renamed to voxkey.old.log at startup
+# (replacing the previous one), so the two files together stay under about 2 MB.
+LOG_MAX_BYTES = 1_000_000
 if sys.stdout is None:
-    sys.stdout = sys.stderr = open(os.path.join(HERE, "voxkey.log"), "a",
-                                   buffering=1, encoding="utf-8")
+    log_path = os.path.join(HERE, "voxkey.log")
+    try:
+        if os.path.getsize(log_path) > LOG_MAX_BYTES:
+            os.replace(log_path, os.path.join(HERE, "voxkey.old.log"))
+    except OSError:
+        pass  # no log yet, or another running copy has it open
+    sys.stdout = sys.stderr = open(log_path, "a", buffering=1, encoding="utf-8")
+
+
+def now():
+    """Date and time for log lines, e.g. 2026-12-19 11:16:02."""
+    return time.strftime("%Y-%m-%d %H:%M:%S")
+
 
 # Hide Hugging Face's harmless "symlinks not supported" warning on Windows.
 os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
@@ -42,6 +56,7 @@ DEFAULTS = {
     "vocabulary": "",
     "min_speech_seconds": 0.3,
     "trailing_space": True,
+    "restore_clipboard": False,
 }
 CONFIG_PATH = os.path.join(HERE, "config.toml")
 
@@ -66,12 +81,13 @@ BEAM_SIZE = int(CONFIG["beam_size"])
 VOCABULARY = CONFIG["vocabulary"].strip() or None
 MIN_SPEECH_SECONDS = float(CONFIG["min_speech_seconds"])
 TRAILING_SPACE = bool(CONFIG["trailing_space"])
+RESTORE_CLIPBOARD = bool(CONFIG["restore_clipboard"])
 
 # Internal settings (not meant to be changed day to day).
 SAMPLE_RATE = 16000          # Whisper's native format: 16 kHz mono
 BLOCK_SECONDS = 0.1          # audio arrives in 0.1 s blocks
 PREROLL_SECONDS = 0.3        # audio kept from just before the key went down
-RESTORE_DELAY = 0.25         # wait before restoring the old clipboard
+RESTORE_DELAY = 0.25         # wait before restoring the old clipboard (restore_clipboard = true)
 HOTKEY_VK = 0xA3             # Windows virtual-key code of Right Ctrl (VK_RCONTROL)
 
 WM_KEYDOWN, WM_KEYUP, WM_SYSKEYDOWN, WM_SYSKEYUP = 0x100, 0x101, 0x104, 0x105
@@ -139,14 +155,16 @@ def win32_filter(msg, data):
 
 
 def paste_text(text, kb):
-    old = pyperclip.paste()  # "" when the clipboard holds non-text (image, files)
+    """Paste text at the cursor. By default the text stays on the clipboard, so a
+    paste that found no text box can be repeated by hand with Ctrl+V."""
+    old = pyperclip.paste() if RESTORE_CLIPBOARD else ""  # "" for non-text (image, files)
     pyperclip.copy(text)
     time.sleep(0.05)
     with kb.pressed(keyboard.Key.ctrl):
         kb.press("v")
         kb.release("v")
-    time.sleep(RESTORE_DELAY)  # let the target app read the clipboard first
     if old:
+        time.sleep(RESTORE_DELAY)  # let the target app read the clipboard first
         pyperclip.copy(old)  # non-text content can't be restored by pyperclip
 
 
@@ -175,7 +193,6 @@ def worker(model):
                 recording = True
             set_ui("recording")
             winsound.Beep(880, 60)
-            print("● recording...", flush=True)
         elif event == "stop":
             with state_lock:
                 recording = False
@@ -187,7 +204,7 @@ def worker(model):
             audio = np.concatenate(taken)
             seconds = len(audio) / SAMPLE_RATE
             if seconds - PREROLL_SECONDS < MIN_SPEECH_SECONDS:
-                print("  (too short, skipped)", flush=True)
+                print(f"{now()}  (too short, skipped)", flush=True)
                 set_ui("skipped", "Too short - hold the key while speaking", hold=2)
                 continue
             set_ui("transcribing")
@@ -195,21 +212,21 @@ def worker(model):
             try:
                 text = transcribe(model, audio)
             except Exception as e:
-                print(f"  (transcription failed: {e})", flush=True)
+                print(f"{now()}  (transcription failed: {e})", flush=True)
                 set_ui("error", "Transcription failed - see voxkey.log", hold=4)
                 continue
             took = time.perf_counter() - t0
             if not text:
-                print(f"  (no speech found, {took:.2f} s)", flush=True)
+                print(f"{now()}  (no speech found, {took:.2f} s)", flush=True)
                 set_ui("skipped", "No speech heard", hold=2)
                 continue
-            print(f"  {seconds:.1f} s audio -> {took:.2f} s: {text}", flush=True)
+            print(f"{now()}  {seconds:.1f} s audio -> {took:.2f} s: {text}", flush=True)
             paste_text(text + (" " if TRAILING_SPACE else ""), kb)
             set_ui("done", text, hold=3)
 
 
 def load_model():
-    print(f"Settings: model={MODEL_NAME}, cpu_threads={CPU_THREADS}, beam_size={BEAM_SIZE}, "
+    print(f"{now()}  Settings: model={MODEL_NAME}, cpu_threads={CPU_THREADS}, beam_size={BEAM_SIZE}, "
           f"vocabulary={'on' if VOCABULARY else 'off'}")
     print(f"Loading {MODEL_NAME} on CPU (int8)...")
     t0 = time.perf_counter()

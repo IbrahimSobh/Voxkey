@@ -23,3 +23,10 @@ min_speech_seconds = 0.3
 
 # Add a space after each dictation so consecutive dictations don't stick together.
 trailing_space = true
+
+# What the clipboard holds after a dictation.
+# false = the dictated text stays on the clipboard (recommended): if the text did not
+#         land anywhere (no text box had the cursor), click a text box and press Ctrl+V.
+# true  = what you had copied before is put back (text only, not images or files).
+# Earlier clipboard items are also available in Windows clipboard history (Win+V).
+restore_clipboard = false

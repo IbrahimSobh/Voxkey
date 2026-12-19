@@ -53,14 +53,14 @@ While Voxkey runs, Right Ctrl is reserved for dictation. Left Ctrl keeps working
 ```
 Hold Right Ctrl ──► record microphone (16 kHz mono) ──► release key
       ──► faster-whisper speech model on the CPU ──► text
-      ──► copy text to clipboard ──► send Ctrl+V ──► restore old clipboard
+      ──► copy text to clipboard ──► send Ctrl+V (the text stays on the clipboard)
 ```
 
 - **Hotkey:** `pynput` (a Python keyboard library) watches for Right Ctrl in every window.
 - **Recording:** `sounddevice` records the microphone at 16 kHz mono, the format Whisper expects, so no conversion is needed. The microphone stays open and keeps the last 0.3 seconds of sound (a *pre-roll*), so the first syllable is never cut off.
 - **Speech to text:** [faster-whisper](https://github.com/SYSTRAN/faster-whisper), a speed-optimised version of OpenAI's Whisper model. The model loads **once** at startup and is warmed up, so every dictation is equally fast.
 - **Silence filter:** VAD (voice activity detection) removes silence before transcription. This prevents Whisper from inventing text, such as "Thank you.", when nothing was said.
-- **Pasting:** the text is copied to the clipboard and pasted with Ctrl+V. This works in almost every program and is much faster than typing key by key. Text that was on your clipboard before is put back afterwards.
+- **Pasting:** the text is copied to the clipboard and pasted with Ctrl+V. This works in almost every program and is much faster than typing key by key. The dictated text stays on the clipboard afterwards, so if no text box had the cursor, you can click one and press Ctrl+V to paste the dictation yourself. To keep what you had copied before instead, set `restore_clipboard = true` (see Settings).
 - **Filler words:** Whisper usually leaves out "um", "uh" and similar sounds on its own.
 
 ---
@@ -108,6 +108,7 @@ Open `config.toml` with Notepad, change a value, save, then restart Voxkey (righ
 | `vocabulary` | `"Ibrahim Sobh."` (an example; replace it with your own words) | Names and terms Whisper should spell your way, written with correct capitals and punctuation, separated by commas. Example: `"Ibrahim Sobh, Voxkey, PowerShell."` |
 | `min_speech_seconds` | `0.3` | Key presses shorter than this are ignored, to avoid made-up text from accidental taps. |
 | `trailing_space` | `true` | Adds a space after each dictation, so the next dictation does not stick to the last word. A full stop is not added, because Whisper already ends sentences with its own punctuation. |
+| `restore_clipboard` | `false` | `false`: the dictated text stays on the clipboard, so a dictation that landed nowhere can be pasted again with Ctrl+V. `true`: whatever you had copied before is put back after the paste (text only). Earlier copies are also in Windows clipboard history (Win+V), when turned on in Windows Settings. |
 
 If `config.toml` contains a typing mistake, Voxkey stops at startup and writes the problem to `voxkey.log`.
 
@@ -173,7 +174,7 @@ To preview the floating window without loading the speech model, run `.venv\Scri
 | `requirements.txt` | Python libraries: faster-whisper, sounddevice, numpy, pyperclip, pynput |
 | `make_shortcut.ps1` | Creates `Voxkey.lnk`, the shortcut that starts Voxkey with no console window |
 | `LICENSE` | The MIT license |
-| `voxkey.log` | Messages: settings, transcription times, errors |
+| `voxkey.log` | Messages with date and time: settings, each dictated text and its transcription time, errors. At startup, a log over 1 MB is renamed to `voxkey.old.log` (replacing the previous one), so the two files together stay under about 2 MB. |
 | `window.json` | The saved window position (created after the first drag) |
 | `docs/screenshots/` | The pictures in this README |
 | `docs/video/` | The demo video (`Voxkey_demo.mp4`) and its preview picture (`demo_poster.jpg`) |
@@ -183,7 +184,8 @@ To preview the floating window without loading the speech model, run `.venv\Scri
 ## Known limits
 
 - **Programs running as administrator:** these ignore Voxkey's hotkey and paste, unless Voxkey also runs as administrator.
-- **Non-text clipboard content:** if your clipboard holds an image or copied files, the image or files can't be put back after a dictation.
+- **Clipboard content is replaced:** a dictation replaces whatever you had copied. Press Win+V to get earlier copies back (Windows clipboard history must be turned on), or set `restore_clipboard = true`. Even then, images and copied files can't be put back.
+- **No text cursor:** Voxkey can't tell whether a text box has the cursor. If none has it, the paste does nothing; click a text box and press Ctrl+V.
 - **Clipboard history:** Windows clipboard history (Win+V) keeps a copy of each dictation.
 - **Language:** the `.en` models understand English only.
 - **Repeated phrases:** a repeated phrase, such as "we should, we should", is typed as spoken.
