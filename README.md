@@ -4,7 +4,9 @@
 
 Voxkey is a small, private voice-dictation app for Windows. It runs **fully offline on the CPU**: no cloud service, no account and no GPU are needed. It works in any Windows program that accepts pasted text, such as Word, Outlook, Chrome, Teams, VS Code or Notepad.
 
-![Voxkey recording](docs/screenshots/recording.png)
+[![Watch the Voxkey demo video (46 seconds)](docs/video/demo_poster.jpg)](docs/video/Voxkey_demo.mp4)
+
+▶ **[Watch the 46-second demo](docs/video/Voxkey_demo.mp4)**: Voxkey dictating into an email and a team chat.
 
 ---
 
@@ -176,6 +178,7 @@ To preview the floating window without loading the speech model, run `.venv\Scri
 | `voxkey.log` | Messages: settings, transcription times, errors |
 | `window.json` | The saved window position (created after the first drag) |
 | `docs/screenshots/` | The pictures in this README |
+| `docs/video/` | The demo video (`Voxkey_demo.mp4`) and its preview picture (`demo_poster.jpg`) |
 
 ---
 
