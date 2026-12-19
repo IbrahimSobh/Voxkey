@@ -8,6 +8,7 @@ Voxkey is a small, private voice-dictation app for Windows. It runs **fully offl
 
 ▶ **[Watch the 46-second demo](docs/video/Voxkey_demo.mp4)**: Voxkey dictating into an email and a team chat.
 
+https://github.com/user-attachments/assets/c140e627-c5d9-41a3-a0e5-4d1f950eb5dd
 ---
 
 ## How it looks
