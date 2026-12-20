@@ -134,10 +134,27 @@ class Overlay:
         try:
             with open(self.pos_path) as f:
                 p = json.load(f)
-            return int(p["x"]), int(p["y"])
-        except Exception:  # first run: bottom centre, above the taskbar
-            sw, sh = self.root.winfo_screenwidth(), self.root.winfo_screenheight()
-            return (sw - W) // 2, sh - H - 70
+            x, y = int(p["x"]), int(p["y"])
+            if self._on_a_screen(x + W // 2, y + H // 2):
+                return x, y
+        except Exception:
+            pass
+        # first run, or the saved spot is on no screen (monitors changed):
+        # bottom centre of the main screen, above the taskbar
+        sw, sh = self.root.winfo_screenwidth(), self.root.winfo_screenheight()
+        return (sw - W) // 2, sh - H - 70
+
+    @staticmethod
+    def _on_a_screen(x, y):
+        """True if the point (x, y) lies on any connected monitor."""
+        try:
+            from ctypes import wintypes
+            user32 = ctypes.windll.user32
+            user32.MonitorFromPoint.restype = wintypes.HMONITOR
+            user32.MonitorFromPoint.argtypes = [wintypes.POINT, wintypes.DWORD]
+            return bool(user32.MonitorFromPoint(wintypes.POINT(x, y), 0))  # 0: no nearest-monitor fallback
+        except Exception:
+            return True  # can't check: trust the saved position
 
     def _save_pos(self):
         try:
