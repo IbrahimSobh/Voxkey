@@ -102,7 +102,7 @@ The beam size is how many candidate transcripts Whisper keeps and compares while
 
 1. **Shortlist faster models** from published benchmarks: Moonshine (tiny, base and medium), NVIDIA Parakeet TDT 0.6B, and the smaller Whisper `base.en`.
 2. **First check with a clear computer voice:** 10 sentences spoken by the Windows built-in voice. All models did well, so this check could not decide.
-3. **Final test with real speech:** 10 recordings of the author's own dictation voice, 108 words in total, from one-word replies to long sentences. Every model heard the same recordings on the same laptop, with the same settings.
+3. **Final test with real speech:** 10 recordings of the author's own dictation voice, 110 words in total, from one-word replies to long sentences. Every model heard the same recordings on the same laptop, with the same settings.
 4. **Measure two things for each model:** the wait after each dictation, and the word error rate.
 
 **Word error rate** is the share of words that come out wrong, missing or extra, compared with what was actually said. Lower is better. Punctuation and capital letters are ignored when counting.
@@ -111,7 +111,8 @@ The beam size is how many candidate transcripts Whisper keeps and compares while
 
 | Model | Average wait | Word error rate |
 |---|---|---|
-| **Whisper `small.en` with vocabulary hint (chosen)** | 3.5 s | **1.8%** |
+| **Whisper `small.en` with vocabulary hint (chosen)** | 3.4 s | **1.8%** |
+| Whisper `small.en`, no hint | 3.1 s | 5.5% |
 | NVIDIA Parakeet TDT 0.6B | 1.1 s | 6.4% |
 | Whisper `base.en` | 1.1 s | 10.0% |
 | Moonshine base | 0.4 s | 10.9% |
@@ -120,7 +121,7 @@ The beam size is how many candidate transcripts Whisper keeps and compares while
 
 **What the results show.** The other models were 3 to 17 times faster, but made 3 to 9 times more mistakes on real speech. Whisper `small.en` was the clear winner on accuracy.
 
-**Whisper's vocabulary hint is an extra advantage.** Whisper accepts a short list of names and terms (the `vocabulary` setting) and then spells them correctly. In dictation, most mistakes are names and technical terms, so this hint removes many of them.
+**Whisper's vocabulary hint adds a further gain.** Whisper accepts a short list of names and terms (the `vocabulary` setting) and then spells them correctly. Even without the hint, Whisper `small.en` was the most accurate model. Adding the names and terms Whisper kept mishearing cut its mistakes from 5.5% to 1.8%, at a cost of about 0.3 seconds.
 
 **Keep in mind.** The test used one speaker and one laptop (Intel Core i5-10210U, 4 cores). Other programs were running during the test, so the waits are a little longer than on an idle laptop.
 
