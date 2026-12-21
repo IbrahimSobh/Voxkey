@@ -94,6 +94,36 @@ Other measurements:
 
 The beam size is how many candidate transcripts Whisper keeps and compares while writing each word. With **1**, Whisper keeps only its single best guess at each step, which is fastest. With **5**, Whisper compares five candidates and makes fewer mistakes on unclear words, at about 0.6 seconds of extra time. Going from 2 up to 5 costs almost nothing extra, so 5 is the sensible choice once you accept any beam search. 5 is also faster-whisper's own default.
 
+### How the speech model was chosen
+
+**The rule.** Dictation must feel fast, but accuracy matters more: fixing a wrong word by hand takes longer than the second or two a faster model saves. So a faster model would replace Whisper `small.en` only if it was at least as accurate on real dictation.
+
+**The steps.**
+
+1. **Shortlist faster models** from published benchmarks: Moonshine (tiny, base and medium), NVIDIA Parakeet TDT 0.6B, and the smaller Whisper `base.en`.
+2. **First check with a clear computer voice:** 10 sentences spoken by the Windows built-in voice. All models did well, so this check could not decide.
+3. **Final test with real speech:** 10 recordings of the author's own dictation voice, 108 words in total, from one-word replies to long sentences. Every model heard the same recordings on the same laptop, with the same settings.
+4. **Measure two things for each model:** the wait after each dictation, and the word error rate.
+
+**Word error rate** is the share of words that come out wrong, missing or extra, compared with what was actually said. Lower is better. Punctuation and capital letters are ignored when counting.
+
+**Results on real speech:**
+
+| Model | Average wait | Word error rate |
+|---|---|---|
+| **Whisper `small.en` with vocabulary hint (chosen)** | 3.5 s | **1.8%** |
+| NVIDIA Parakeet TDT 0.6B | 1.1 s | 6.4% |
+| Whisper `base.en` | 1.1 s | 10.0% |
+| Moonshine base | 0.4 s | 10.9% |
+| Moonshine medium | 1.0 s | 13.6% |
+| Moonshine tiny | 0.2 s | 16.4% |
+
+**What the results show.** The other models were 3 to 17 times faster, but made 3 to 9 times more mistakes on real speech. Whisper `small.en` was the clear winner on accuracy.
+
+**Whisper's vocabulary hint is an extra advantage.** Whisper accepts a short list of names and terms (the `vocabulary` setting) and then spells them correctly. In dictation, most mistakes are names and technical terms, so this hint removes many of them.
+
+**Keep in mind.** The test used one speaker and one laptop (Intel Core i5-10210U, 4 cores). Other programs were running during the test, so the waits are a little longer than on an idle laptop.
+
 ---
 
 ## Settings: `config.toml`
@@ -105,7 +135,7 @@ Open `config.toml` with Notepad, change a value, save, then restart Voxkey (righ
 | `model` | `"small.en"` | The speech model. `"base.en"` is about 3× faster but less accurate. A model not yet on disk is downloaded once. |
 | `cpu_threads` | `0` (automatic) | How many CPU threads transcription uses. `0` picks about one per physical core. Set a number, for example 2, to leave more CPU for other programs, at the cost of slower dictation. |
 | `beam_size` | `5` | How many candidate transcripts Whisper compares. 1 = fastest, 5 = most accurate. |
-| `vocabulary` | `"Ibrahim Sobh."` (an example; replace it with your own words) | Names and terms Whisper should spell your way, written with correct capitals and punctuation, separated by commas. Example: `"Ibrahim Sobh, Voxkey, PowerShell."` |
+| `vocabulary` | `"Ibrahim Sobh, Voxkey, Claude, Claude Code, Wispr Flow, Whisper, README, log file, docs."` (the author's own list; replace it with your own words) | Names and terms Whisper should spell your way, written with correct capitals and punctuation, separated by commas. Add any word Whisper keeps mishearing. See [How the speech model was chosen](#how-the-speech-model-was-chosen). |
 | `min_speech_seconds` | `0.3` | Key presses shorter than this are ignored, to avoid made-up text from accidental taps. |
 | `trailing_space` | `true` | Adds a space after each dictation, so the next dictation does not stick to the last word. A full stop is not added, because Whisper already ends sentences with its own punctuation. |
 | `restore_clipboard` | `false` | `false`: the dictated text stays on the clipboard, so a dictation that landed nowhere can be pasted again with Ctrl+V. `true`: whatever you had copied before is put back after the paste (text only). Earlier copies are also in Windows clipboard history (Win+V), when turned on in Windows Settings. |
