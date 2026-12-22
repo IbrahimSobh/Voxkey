@@ -16,7 +16,7 @@ beam_size = 5
 # Names and terms Whisper should spell your way, written with correct capitals
 # and punctuation, separated by commas. Replace the example with your own words.
 # Leave empty ("") to turn off. Costs about +0.2 s per sentence when used.
-vocabulary = "Ibrahim Sobh, Voxkey, Claude, Claude Code, Wispr Flow, Whisper, README, log file, docs."
+vocabulary = "Ibrahim Sobh, Voxkey, Claude, Claude Code, Wispr Flow, Whisper, README, log file, docs, mockup."
 
 # Recordings shorter than this (in seconds) are ignored, to avoid made-up text.
 min_speech_seconds = 0.3
